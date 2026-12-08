@@ -1,29 +1,26 @@
-# Fiche de besoin
+# Résumé du besoin (calcul de coin de table)
 
-Cette fiche résume ton cas sur une page (en t'appuyant sur le chapitre [Décrire un besoin](https://carnet.ludique.dev/bdd/03-decrire-un-besoin/)). Pour chaque estimation, indique rapidement ton calcul de départ.
+Ce résumé prépare directement la section **Contexte et contraintes** de ton ADR de jeudi, en t'appuyant sur le chapitre [Décrire un besoin](https://carnet.ludique.dev/bdd/03-decrire-un-besoin/). Tu peux remplir ce tableau ou reprendre les mêmes points en quelques lignes libres en Markdown.
+
+Pour tes estimations, note toujours ton calcul de départ (même approximatif).
 
 **Cas :**
 
 **Nom :**
 
-| Rubrique | Ton cas |
+| Dimension | Ton cas |
 | --- | --- |
-| Personnes et actions | |
-| Questions principales (3 à 6) | |
-| Lectures par jour (et calcul) | |
-| Écritures par jour (et calcul) | |
-| Rapport lectures / écritures | |
-| Volume sur trois ans (et calcul) | |
-| Fichiers à stocker à part (images, vidéos, documents) | |
-| Données à cohérence forte | |
-| Retard acceptable pour les autres données | |
-| Fonctionnement hors connexion | |
-| Données personnelles | |
-| Autres contraintes (budget, hébergement, compétences) | |
+| Utilisateurs et actions | |
+| Requêtes principales (4 à 6) | |
+| Profil (OLTP / OLAP) et ratio lectures / écritures (avec calcul) | |
+| Volume sur 3 ans (avec calcul) et fichiers lourds hors base | |
+| Cohérence forte (données critiques) vs cohérence faible | |
+| Fonctionnement hors connexion (local-first / synchro ?) | |
+| Contraintes (RGPD / données personnelles, budget, hébergement, équipe) | |
 
-## Données sources et données dérivées
+## Rappel : données sources et données dérivées
 
-À compléter avec le chapitre [Décider avant de coder](https://carnet.ludique.dev/bdd/01-decider-avant-de-coder/).
+À reporter depuis l'exercice de lundi ([Décider avant de coder](https://carnet.ludique.dev/bdd/01-decider-avant-de-coder/)).
 
 | Données sources (à ne jamais perdre) | Données dérivées (recalculables) |
 | --- | --- |
