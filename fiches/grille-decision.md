@@ -1,21 +1,21 @@
 # Grille de décision
 
-Méthode : chapitre [Choisir et justifier](https://carnet.ludique.dev/bdd/09-choisir-et-justifier/). Remplis les étapes dans l'ordre. Les contraintes, les critères et les poids se fixent **avant** de noter les options.
+Appuie-toi sur le chapitre [Choisir et justifier](https://carnet.ludique.dev/bdd/09-choisir-et-justifier/). Suis les étapes dans l'ordre : les contraintes, les critères et leurs poids se fixent **avant** de noter les options, pour éviter d'ajuster la grille au choix que tu préfères déjà.
 
 **Cas :**
 
 **Nom :**
 
-## 1. Contraintes
+## 1. Contraintes non négociables
 
-Une contrainte élimine une option, quelles que soient ses qualités.
+Une contrainte élimine d'emblée toute option qui ne la respecte pas, quelles que soient ses autres qualités.
 
 1.
 2.
 
 ## 2. Critères et poids
 
-Choisis quatre à six critères, avec un poids de 1 (peu important) à 3 (très important).
+Retiens quatre à six critères pertinents pour ton cas, avec un poids de 1 (secondaire) à 3 (décisif).
 
 | Critère | Poids | Pourquoi ce poids |
 | --- | --- | --- |
@@ -26,13 +26,13 @@ Choisis quatre à six critères, avec un poids de 1 (peu important) à 3 (très 
 
 ## 3. Options éliminées
 
-| Option | Contrainte non respectée |
+| Option écartée | Contrainte non respectée |
 | --- | --- |
 | | |
 
-## 4. Notes des options restantes
+## 4. Notation des options restantes
 
-Notes de 1 (défavorable) à 5 (favorable). Pour chaque note, indique si elle repose sur une mesure (M), une documentation (D) ou une hypothèse (H).
+Note chaque option de 1 (défavorable) à 5 (favorable). Ajoute à côté de chaque note son niveau de preuve : mesure réelle (**M**), documentation (**D**) ou simple hypothèse (**H**).
 
 | Critère | Poids | Option A : | Option B : | Option C : |
 | --- | --- | --- | --- | --- |
@@ -41,16 +41,15 @@ Notes de 1 (défavorable) à 5 (favorable). Pour chaque note, indique si elle re
 | | | | | |
 | | | | | |
 
-## 5. Totaux, avec le calcul
+## 5. Totaux pondérés
 
-Multiplie chaque note par son poids, puis additionne. Écris chaque multiplication.
+Calcule le score de chaque option (somme des `note × poids`) en gardant le détail du calcul visible :
 
-- Option A :
-- Option B :
-- Option C :
+- **Option A** :
+- **Option B** :
+- **Option C** :
 
 ## 6. Test de solidité
 
-Change un seul poids et refais le calcul. L'ordre des options change-t-il ?
-
-Ajoute une contrainte plausible pour ton cas. Quelle option serait alors éliminée ?
+1. Modifie un seul poids et refais le calcul : l'ordre des options bascule-t-il ?
+2. Ajoute une contrainte plausible pour l'évolution de ton cas (par exemple plusieurs serveurs ou un volume multiplié par dix) : quelle option serait alors écartée ?

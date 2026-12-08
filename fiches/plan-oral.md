@@ -1,25 +1,25 @@
 # Plan de l'oral
 
-L'oral dure 6 minutes, suivies de 4 minutes de questions. Il présente une décision, pas tout le travail de la session. Le plan suit celui de l'ADR.
+L'oral dure **6 minutes**, suivies de **4 minutes de questions**. L'objectif n'est pas de raconter toute ta semaine, mais de présenter et défendre une décision d'architecture claire, sur le même fil que ton ADR.
 
-| Partie | Durée | Contenu |
+| Partie | Durée | Ce qu'on attend |
 | --- | --- | --- |
-| Le besoin | 1 min | Qui utilise l'application, ses questions principales, ses volumes et sa contrainte forte. |
+| Le besoin | 1 min | Utilisateurs, requêtes principales, ordres de grandeur et contrainte majeure. |
 | Les options | 1 min | Deux ou trois options sérieuses, et celles éliminées par une contrainte. |
-| La comparaison | 1 min 30 | Les critères, leurs poids, le résultat de la grille et le test de solidité. |
-| La décision | 1 min 30 | La base choisie, son emplacement, ses conséquences positives et négatives. |
-| Le réexamen | 1 min | Ce qui ferait changer d'avis, avec une mesure précise. |
+| La comparaison | 1 min 30 | Critères, poids, résultat de la grille et test de solidité. |
+| La décision | 1 min 30 | Base retenue, emplacement, conséquences positives et limites assumées. |
+| Le réexamen | 1 min | Ce qui te ferait changer d'avis, avec un seuil ou un évènement précis. |
 
-## Préparer les questions
+## Questions à anticiper
 
-Prépare une réponse à trois questions :
+Prépare une réponse solide à trois questions classiques :
 
-1. Pourquoi pas l'option arrivée deuxième dans ta grille ?
-2. Que se passe-t-il si ton application compte dix fois plus d'utilisateurs ?
-3. Comment effaces-tu les données d'une personne qui supprime son compte ?
+1. Pourquoi n'as-tu pas retenu l'option arrivée deuxième dans ta grille ?
+2. Que se passe-t-il si ton application accueille dix fois plus d'utilisateurs ou de données ?
+3. Comment garantis-tu l'effacement des données d'une personne qui supprime son compte (y compris dans les copies et sauvegardes) ?
 
-Une bonne réponse cite une question posée aux données, une contrainte ou un critère, avec un fait. Une préférence ou une impression ne suffit pas.
+Appuie tes réponses sur un fait lié aux données, à une contrainte ou à un critère : une simple préférence personnelle ne suffit pas.
 
 ## Support
 
-Un seul support suffit : ta grille de décision ou ton ADR, affiché à l'écran. Si tu fais des diapositives, limite-toi à une par partie.
+Un seul support suffit : ton ADR ou ta grille de décision affiché à l'écran. Si tu prépares des diapositives, limite-toi à une par partie.

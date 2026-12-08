@@ -1,10 +1,10 @@
 # Fiche d'écoute
 
-Pendant les oraux des autres, remplis une ligne par présentation. Cette fiche t'aide à rester attentif et prépare les questions de fin d'oral.
+Pendant les présentations des autres, note une ligne par oral : un argument solide dans leur décision et une question technique à poser en fin d'exposé.
 
 **Nom :**
 
-| Personne et cas | Un critère bien justifié | Une question à poser |
+| Personne et cas | Un choix bien argumenté | Une question à poser |
 | --- | --- | --- |
 | | | |
 | | | |
@@ -20,5 +20,6 @@ Pendant les oraux des autres, remplis une ligne par présentation. Cette fiche t
 | | | |
 | | | |
 | | | |
+| | | |
 
-Une bonne question porte sur un choix précis : "Pourquoi une réplique plutôt qu'un cache pour le classement ?" Une question trop générale, comme "Pourquoi cette base ?", laisse moins de place à une réponse intéressante.
+Une bonne question cible un arbitrage concret, par exemple : "Pourquoi une réplique plutôt qu'un cache pour les prochains passages des bus ?" ou "Que se passe-t-il si deux personnes réservent le même créneau à la même seconde ?". Évite les questions trop générales comme "Pourquoi cette base ?".
