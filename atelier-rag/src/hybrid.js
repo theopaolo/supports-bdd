@@ -22,18 +22,16 @@ export function recherchePleinTexte(question, topK = 10) {
   const index = chargerIndex();
   const motsRequete = [...new Set(normaliserMots(question))];
   const nbDocs = index.chunks.length;
-  if (nbDocs === 0) return [];
 
   const docsMots = index.chunks.map((chunk) => ({
     chunk,
     mots: normaliserMots(chunk.texte),
   }));
 
-  const k1 = 1.5;
-  const b = 0.75;
+  const k1 = 1.5; // saturation : la 10e occurrence d'un mot pèse moins que la 1re
+  const b = 0.75; // poids de la longueur : un chunk long est pénalisé
   const longueurMoyenne =
     docsMots.reduce((total, d) => total + d.mots.length, 0) / nbDocs;
-  if (longueurMoyenne === 0) return [];
 
   // Rareté IDF (variante Lucene BM25, toujours positive même sur petit corpus)
   const idf = new Map();
@@ -55,7 +53,7 @@ export function recherchePleinTexte(question, topK = 10) {
       return { ...chunk, score };
     })
     .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score)
+    .sort((x, y) => y.score - x.score)
     .slice(0, topK);
 }
 
