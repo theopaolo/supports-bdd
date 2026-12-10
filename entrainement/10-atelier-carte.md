@@ -41,6 +41,8 @@ Un exemple de donnée + une requête concrète :
 
 ```mermaid
 flowchart LR
+    accTitle: Cartographie de stockage pour la librairie en ligne
+    accDescr: L'application librairie envoie les achats, mises à jour de stock et historiques vers PostgreSQL, et les lectures de fiches livres et paniers temporaires avec TTL vers Redis.
     app["Application Librairie"]
     pg[("PostgreSQL<br/>Catalogue, stock, commandes")]
     redis[("Redis<br/>Panier temporaire + cache fiches")]
