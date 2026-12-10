@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Atelier pratique RAG et recherche vectorielle en Node.js sans dependance externe",
+  "description": "Atelier pratique RAG et recherche vectorielle en Node.js sans dépendance externe",
   "scripts": {
     "ingest": "node src/ingest.js",
     "search": "node src/search.js",

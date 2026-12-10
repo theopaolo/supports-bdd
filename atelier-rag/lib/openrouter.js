@@ -1,41 +1,34 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
+const API_BASE = "https://openrouter.ai/api/v1";
+
 /**
- * Charge les variables d'un fichier .env local sans dependance externe.
- * Fonctionne sur Node 18, 20 et 22, sous Windows, macOS et Linux.
+ * Charge les variables du fichier .env local sans dépendance externe.
+ * Une variable déjà définie dans le terminal garde la priorité.
  */
-export function loadEnv(envPath = resolve(process.cwd(), ".env")) {
+function loadEnv() {
+  const envPath = resolve(process.cwd(), ".env");
   if (!existsSync(envPath)) return;
-  const content = readFileSync(envPath, "utf8");
-  for (const rawLine of content.split(/\r?\n/)) {
+  for (const rawLine of readFileSync(envPath, "utf8").split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line || line.startsWith("#")) continue;
     const eqIndex = line.indexOf("=");
     if (eqIndex === -1) continue;
     const key = line.slice(0, eqIndex).trim();
-    let value = line.slice(eqIndex + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1);
-    }
-    if (!process.env[key]) {
-      process.env[key] = value;
-    }
+    // Retire les guillemets éventuels autour de la valeur
+    const value = line.slice(eqIndex + 1).trim().replace(/^(["'])(.*)\1$/, "$2");
+    process.env[key] ||= value;
   }
 }
 
 loadEnv();
 
-const API_BASE = "https://openrouter.ai/api/v1";
-
 function getApiKey() {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key || key.includes("a-remplacer")) {
     throw new Error(
-      "Cle OPENROUTER_API_KEY manquante. Copie .env.example en .env et colle ta cle."
+      "Clé OPENROUTER_API_KEY manquante. Copie .env.example en .env et colle ta clé."
     );
   }
   return key;
@@ -50,12 +43,11 @@ export function getChatModel() {
 }
 
 /**
- * Calcule les vecteurs d'embedding pour un tableau de textes via OpenRouter.
- * Retourne un tableau de vecteurs (chacun etant un tableau de nombres).
+ * Envoie une requête POST à OpenRouter et retourne la réponse JSON.
+ * OpenRouter peut répondre 200 avec un champ "error" : on le traite comme une erreur.
  */
-export async function embedTexts(texts) {
-  const input = Array.isArray(texts) ? texts : [texts];
-  const response = await fetch(`${API_BASE}/embeddings`, {
+async function post(chemin, body) {
+  const response = await fetch(`${API_BASE}${chemin}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${getApiKey()}`,
@@ -63,47 +55,41 @@ export async function embedTexts(texts) {
       "HTTP-Referer": "https://carnet.ludique.dev",
       "X-Title": "Atelier RAG Carnet BDD",
     },
-    body: JSON.stringify({
-      model: getEmbeddingModel(),
-      input,
-    }),
+    body: JSON.stringify(body),
   });
 
+  const texte = await response.text();
   if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Erreur embeddings OpenRouter (${response.status}) : ${body}`);
+    throw new Error(`Erreur OpenRouter ${chemin} (${response.status}) : ${texte}`);
   }
-
-  const json = await response.json();
-  // L'API garantit l'ordre via le champ index
-  const sorted = [...json.data].sort((a, b) => a.index - b.index);
-  return sorted.map((item) => item.embedding);
+  const json = JSON.parse(texte);
+  if (json.error) {
+    throw new Error(`Erreur OpenRouter ${chemin} : ${json.error.message}`);
+  }
+  return json;
 }
 
 /**
- * Appelle un modele de langage (LLM) sur OpenRouter avec un tableau de messages.
+ * Calcule les vecteurs d'embedding d'un texte ou d'un tableau de textes.
+ * Retourne un tableau de vecteurs (chacun est un tableau de nombres), dans l'ordre des textes.
  */
-export async function chatCompletion(messages, options = {}) {
-  const response = await fetch(`${API_BASE}/chat/completions`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${getApiKey()}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": "https://carnet.ludique.dev",
-      "X-Title": "Atelier RAG Carnet BDD",
-    },
-    body: JSON.stringify({
-      model: options.model || getChatModel(),
-      temperature: options.temperature ?? 0.2,
-      messages,
-    }),
+export async function embedTexts(texts) {
+  const json = await post("/embeddings", {
+    model: getEmbeddingModel(),
+    input: Array.isArray(texts) ? texts : [texts],
   });
+  // Le champ "index" donne la position du texte d'origine
+  return json.data.sort((a, b) => a.index - b.index).map((item) => item.embedding);
+}
 
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Erreur chat OpenRouter (${response.status}) : ${body}`);
-  }
-
-  const json = await response.json();
-  return json.choices?.[0]?.message?.content?.trim() || "";
+/**
+ * Appelle le modèle de langage (LLM) avec un tableau de messages et retourne sa réponse.
+ */
+export async function chatCompletion(messages) {
+  const json = await post("/chat/completions", {
+    model: getChatModel(),
+    temperature: 0.2,
+    messages,
+  });
+  return json.choices[0].message.content?.trim() || "";
 }

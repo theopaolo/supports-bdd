@@ -7,8 +7,8 @@ const DATA_DIR = resolve(process.cwd(), "data");
 const INDEX_PATH = resolve(DATA_DIR, "index.json");
 
 /**
- * Decoupe un fichier Markdown du corpus en chunks logiques (un chunk par section "##").
- * Chaque chunk doit conserver son texte brut et ses metadonnees :
+ * Découpe un fichier Markdown du corpus en chunks logiques (un chunk par section "##").
+ * Chaque chunk doit conserver son texte brut et ses métadonnées :
  *   { id, source, categorie, titre, texte }
  */
 function decouperEnChunks(nomFichier, contenu) {
@@ -16,16 +16,16 @@ function decouperEnChunks(nomFichier, contenu) {
   const categorie = matchCategorie ? matchCategorie[1].trim() : "general";
 
   // TODO (Palier 1) :
-  // 1. Separe le contenu sur les titres de niveau 2 ("\n## ").
-  // 2. Ignore l'en-tete avant le premier "## ".
-  // 3. Pour chaque section, extrais la premiere ligne comme "titre"
+  // 1. Sépare le contenu sur les titres de niveau 2 ("\n## ").
+  // 2. Ignore l'en-tête avant le premier "## ".
+  // 3. Pour chaque section, extrais la première ligne comme "titre"
   //    et le reste comme "texte" (en retirant les espaces inutiles).
   // 4. Retourne un tableau d'objets :
   //    { id: `${nomFichier}#${index}`, source: nomFichier, categorie, titre, texte: `${titre}\n\n${corps}` }
   //
-  // Indice : garde le titre dans "texte" pour que le modele d'embedding connaisse le sujet du passage !
+  // Indice : garde le titre dans "texte" pour que le modèle d'embedding connaisse le sujet du passage !
 
-  throw new Error("A completer : implemente decouperEnChunks() dans src/ingest.js");
+  throw new Error("À compléter : implémente decouperEnChunks() dans src/ingest.js");
 }
 
 async function main() {
@@ -40,21 +40,21 @@ async function main() {
     chunks.push(...morceaux);
   }
 
-  console.log(`${fichiers.length} fichiers lus -> ${chunks.length} chunks prets a indexer.`);
+  console.log(`${fichiers.length} fichiers lus -> ${chunks.length} chunks prêts à indexer.`);
 
   // TODO (Palier 1) :
   // 1. Appelle await embedTexts(chunks.map((c) => c.texte)) pour obtenir tous les vecteurs.
-  // 2. Associe chaque vecteur a son chunk ({ ...chunk, vecteur: vecteurs[i] }).
-  // 3. Enregistre le resultat dans INDEX_PATH au format JSON :
+  // 2. Associe chaque vecteur à son chunk ({ ...chunk, vecteur: vecteurs[i] }).
+  // 3. Enregistre le résultat dans INDEX_PATH au format JSON :
   //    {
   //      model: getEmbeddingModel(),
   //      createdAt: new Date().toISOString(),
   //      dimensions: vecteurs[0].length,
   //      chunks: chunksAvecVecteurs
   //    }
-  //    (pense a appeler mkdirSync(DATA_DIR, { recursive: true }) avant writeFileSync).
+  //    (pense à appeler mkdirSync(DATA_DIR, { recursive: true }) avant writeFileSync).
 
-  throw new Error("A completer : calcule les embeddings et sauvegarde data/index.json");
+  throw new Error("À compléter : calcule les embeddings et sauvegarde data/index.json");
 }
 
 main().catch((err) => {

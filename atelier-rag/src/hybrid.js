@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { chargerIndex, rechercheVectorielle } from "./search.js";
 
 /**
- * Normalise une chaine pour la recherche plein texte :
+ * Normalise une chaîne pour la recherche plein texte :
  * minuscules, sans accents, uniquement lettres et chiffres (dont codes comme "e-407").
  */
 function normaliserMots(texte) {
@@ -15,33 +15,41 @@ function normaliserMots(texte) {
 }
 
 /**
- * Recherche plein texte simple (score par rarete IDF + presence des mots).
- * Retourne les "topK" meilleurs chunks tries par score decroissant.
+ * Recherche plein texte par BM25 (rareté IDF, saturation k1 et normalisation par longueur b).
+ * Retourne les "topK" meilleurs chunks triés par score décroissant.
  */
 export function recherchePleinTexte(question, topK = 10) {
   const index = chargerIndex();
   const motsRequete = [...new Set(normaliserMots(question))];
   const nbDocs = index.chunks.length;
+  if (nbDocs === 0) return [];
 
   const docsMots = index.chunks.map((chunk) => ({
     chunk,
     mots: normaliserMots(chunk.texte),
   }));
 
-  // Rarete de chaque mot de la requete (plus un mot est rare, plus il pese)
+  const k1 = 1.5;
+  const b = 0.75;
+  const longueurMoyenne =
+    docsMots.reduce((total, d) => total + d.mots.length, 0) / nbDocs;
+  if (longueurMoyenne === 0) return [];
+
+  // Rareté IDF (variante Lucene BM25, toujours positive même sur petit corpus)
   const idf = new Map();
   for (const mot of motsRequete) {
     const nbContenant = docsMots.filter((d) => d.mots.includes(mot)).length;
-    idf.set(mot, Math.log((nbDocs + 1) / (nbContenant + 1)) + 1);
+    idf.set(mot, Math.log(1 + (nbDocs - nbContenant + 0.5) / (nbContenant + 0.5)));
   }
 
   return docsMots
     .map(({ chunk, mots }) => {
+      const facteurLongueur = 1 - b + b * (mots.length / longueurMoyenne);
       let score = 0;
       for (const mot of motsRequete) {
-        const occurrences = mots.filter((m) => m === mot).length;
-        if (occurrences > 0) {
-          score += idf.get(mot) * (1 + Math.log(occurrences));
+        const tf = mots.filter((m) => m === mot).length;
+        if (tf > 0) {
+          score += (idf.get(mot) * (tf * (k1 + 1))) / (tf + k1 * facteurLongueur);
         }
       }
       return { ...chunk, score };
@@ -53,16 +61,16 @@ export function recherchePleinTexte(question, topK = 10) {
 
 /**
  * Fusionne deux classements (plein texte et vectoriel) par Reciprocal Rank Fusion (RRF).
- * Formule : score(doc) += 1 / (k + rang), avec rang commencant a 1 et k = 60.
+ * Formule : score(doc) += 1 / (k + rang), avec rang commençant à 1 et k = 60.
  */
 export function fusionRRF(listePleinTexte, listeVectorielle, k = 60, topK = 5) {
   // TODO (Palier 4) :
-  // 1. Cree une Map par chunk.id pour accumuler les scores RRF.
-  // 2. Parcours listePleinTexte : pour chaque element a l'index i, ajoute 1 / (k + i + 1).
-  // 3. Parcours listeVectorielle : pour chaque element a l'index i, ajoute 1 / (k + i + 1).
-  // 4. Trie par score RRF decroissant et retourne les "topK" meilleurs chunks.
+  // 1. Crée une Map par chunk.id pour accumuler les scores RRF.
+  // 2. Parcours listePleinTexte : pour chaque élément à l'index i, ajoute 1 / (k + i + 1).
+  // 3. Parcours listeVectorielle : pour chaque élément à l'index i, ajoute 1 / (k + i + 1).
+  // 4. Trie par score RRF décroissant et retourne les "topK" meilleurs chunks.
 
-  throw new Error("A completer : implemente fusionRRF() dans src/hybrid.js");
+  throw new Error("À compléter : implémente fusionRRF() dans src/hybrid.js");
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -73,7 +81,7 @@ if (isMain) {
   const topHybride = fusionRRF(topPleinTexte, topVectoriel, 60, 5);
 
   console.log(`Question : "${question}"\n`);
-  console.log("Top 3 Plein texte :");
+  console.log("Top 3 BM25 (plein texte) :");
   topPleinTexte.slice(0, 3).forEach((c, i) =>
     console.log(`  ${i + 1}. [${c.score.toFixed(2)}] ${c.titre}`)
   );

@@ -17,7 +17,7 @@ flowchart LR
 
 ## Prérequis et démarrage (2 minutes)
 
-Vérifiez que vous avez **Node.js 20+** (ou 18+) :
+Vérifiez que vous avez **Node.js 18 ou plus récent** :
 
 ```sh
 node -v
