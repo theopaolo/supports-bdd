@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 356" width="760" height="356" role="img" aria-labelledby="sd-titre sd-desc">
-  <title id="sd-titre">Frontière entre données sources durables et données dérivées reconstructibles dans Mini-Pinterest</title>
+  <title id="sd-titre">Frontière entre données sources durables et données dérivées reconstructibles dans la démo</title>
   <desc id="sd-desc">À gauche, les photos originales dans photos/ et le dossier .corbeille/ forment les données sources durables sur disque. Au centre, SigLIP 2 et sharp calculent les données dérivées. À droite, dans un cadre pointillé reconstructible, Qdrant stocke les vecteurs de 768 dimensions et les métadonnées, tandis que .cache/thumbs/ stocke les vignettes WebP.</desc>
   <style>
     .paper { fill: #fbfaf7; stroke: #d8d2c7; stroke-width: 1.2; }

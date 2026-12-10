@@ -1,26 +1,26 @@
-# Mini-Pinterest : architecture d'un moteur de recherche visuelle
+# Voisinage vectoriel d'images : architecture d'un moteur de recherche visuelle
 
 **Question de la fiche : comment retrouver une photo par son contenu ou sa ressemblance sans mot-clé saisi à la main ni modèle de langage ?**
 
-Les photos transférées depuis un téléphone portent rarement des noms explicites : `IMG_4021.jpg` ne dit rien de ce que montre l'image. Avec SQL ou un moteur plein texte classique, retrouver "une rue sous la pluie, la nuit" oblige à saisir des étiquettes à la main pour chaque fichier. Mini-Pinterest contourne cette limite en transformant chaque photo et chaque description en un tableau de 768 nombres, puis en confiant la recherche de proximité à la base vectorielle Qdrant.
+Les photos transférées depuis un téléphone portent rarement des noms explicites : `IMG_4021.jpg` ne dit rien de ce que montre l'image. Avec SQL ou un moteur plein texte classique, retrouver "une rue sous la pluie, la nuit" oblige à saisir des étiquettes à la main pour chaque fichier. La démo contourne cette limite en transformant chaque photo et chaque description en un tableau de 768 nombres, puis en confiant la recherche de proximité à la base vectorielle Qdrant.
 
 ## Une base vectorielle sans modèle de langage
 
-On associe souvent les bases vectorielles aux chatbots *RAG* (où la base fournit des extraits de texte à un modèle génératif), alors que leur rôle premier reste indépendant de la génération de texte. Mini-Pinterest n'appelle aucun modèle de langage (LLM) et ne génère aucune réponse textuelle. L'application projette des images et des phrases dans un même espace géométrique, puis classe les photos selon leur proximité avec la requête.
+On associe souvent les bases vectorielles aux chatbots *RAG* (où la base fournit des extraits de texte à un modèle génératif), alors que leur rôle premier reste indépendant de la génération de texte. La démo n'appelle aucun modèle de langage (LLM) et ne génère aucune réponse textuelle. L'application projette des images et des phrases dans un même espace géométrique, puis classe les photos selon leur proximité avec la requête.
 
 Dans cette architecture, la donnée source reste séparée de la donnée dérivée. Les photographies originales demeurent de simples fichiers sur le disque, rangés dans le dossier `photos/`, tandis que les vecteurs enregistrés dans Qdrant et les vignettes du dossier `.cache/thumbs/` forment des données calculées à partir de ces fichiers. Si un meilleur modèle d'encodage sort demain, on peut effacer la collection Qdrant et le cache puis tout recalculer depuis `photos/` sans toucher aux originaux.
 
-![Frontière entre données sources durables sur disque et données dérivées reconstructibles dans Qdrant et le cache de vignettes](assets/mini-pinterest-source-derivee.svg)
+![Frontière entre données sources durables sur disque et données dérivées reconstructibles dans Qdrant et le cache de vignettes](assets/voisinage-vectoriel-source-derivee.svg)
 
 *Les photos originales restent la source de vérité dans `photos/`. Les vecteurs stockés dans Qdrant et les vignettes WebP restent jetables et reconstructibles à tout moment par `npm run index`.*
 
 ## Quatre composants et deux flux
 
-Mini-Pinterest assemble quatre briques aux rôles séparés. Le système de fichiers conserve les photos originales et un cache de vignettes. Un modèle d'intelligence artificielle local, SigLIP 2, convertit les images et les textes en vecteurs sur la machine, sans clé d'API ni envoi sur Internet. La base vectorielle Qdrant, exécutée dans un conteneur Docker, stocke ces vecteurs avec leurs métadonnées et répond aux requêtes de proximité. Enfin, un serveur Node.js écrit sans framework relie le navigateur, le modèle local et Qdrant.
+La démo assemble quatre briques aux rôles séparés. Le système de fichiers conserve les photos originales et un cache de vignettes. Un modèle d'intelligence artificielle local, SigLIP 2, convertit les images et les textes en vecteurs sur la machine, sans clé d'API ni envoi sur Internet. La base vectorielle Qdrant, exécutée dans un conteneur Docker, stocke ces vecteurs avec leurs métadonnées et répond aux requêtes de proximité. Enfin, un serveur Node.js écrit sans framework relie le navigateur, le modèle local et Qdrant.
 
 ```mermaid
 flowchart LR
-    accTitle: Flux d'indexation et de recherche dans Mini-Pinterest
+    accTitle: Flux d'indexation et de recherche dans la démo
     accDescr: À l'indexation, index-photos.ts lit les fichiers de photos/, génère les vignettes WebP avec thumbs.ts, calcule les vecteurs de 768 dimensions avec SigLIP 2 dans embed.ts puis les enregistre dans Qdrant. À la requête, server.ts reçoit les demandes de la galerie web, encode éventuellement le texte ou une image externe avec embed.ts, interroge Qdrant avec un filtre d'album optionnel et renvoie les 24 photos les plus proches.
 
     subgraph Ingestion ["Indexation par lot (npm run index)"]
@@ -46,7 +46,7 @@ L'indexation par lot (`npm run index`) prépare la base une fois au départ. En 
 
 Le module `src/embed.ts` charge en mémoire le modèle SigLIP 2 (`onnx-community/siglip2-base-patch16-224-ONNX`) à l'aide de la bibliothèque `@huggingface/transformers`. Un modèle *multimodal* traite plusieurs formats de données, ici le texte et l'image, et les projette dans un espace vectoriel partagé. SigLIP 2 regroupe deux réseaux entraînés conjointement : un encodeur de texte (`SiglipTextModel`) et un encodeur d'image (`SiglipVisionModel`). Comme les deux réseaux produisent chacun un vecteur de 768 flottants alignés sur les mêmes axes, une photo de plage au crépuscule et la phrase "coucher de soleil sur la mer" obtiennent des coordonnées proches, même en français.
 
-![Espace multimodal partagé de SigLIP 2 : encodeur image et encodeur texte projetés sur la sphère unité](assets/mini-pinterest-siglip-espace.svg)
+![Espace multimodal partagé de SigLIP 2 : encodeur image et encodeur texte projetés sur la sphère unité](assets/voisinage-vectoriel-siglip-espace.svg)
 
 *Les deux encodeurs de SigLIP 2 sortent chacun un vecteur de 768 flottants ramené à une longueur de 1. Sur cette sphère unité, la proximité entre une photo et sa description se mesure directement par l'angle entre leurs vecteurs.*
 
@@ -83,7 +83,7 @@ Dans Qdrant, chaque enregistrement s'appelle un *point* et appartient à une *co
 
 Lors de la création de la collection, `ensureCollection()` ajoute un index secondaire de type `keyword` sur le champ `album` avec `createPayloadIndex()`. Ce choix change la manière dont Qdrant exécute une recherche filtrée. Sans index de métadonnée, un moteur procède par *post-filtrage* : il récupère les 24 voisins les plus proches dans toute la collection, puis élimine ceux qui n'appartiennent pas à l'album demandé, au risque de renvoyer une page presque vide sur un petit dossier. Avec l'index `keyword`, Qdrant écarte les points hors album pendant la traversée de son graphe *HNSW* (un index en graphe qui navigue de voisin en voisin pour éviter de parcourir tous les vecteurs), et non après coup, ce qui renvoie un classement complet à l'intérieur du dossier choisi.
 
-![Comparaison entre post-filtrage sans index et filtrage intégré avec index keyword sur album dans Qdrant](assets/mini-pinterest-filtrage-hnsw.svg)
+![Comparaison entre post-filtrage sans index et filtrage intégré avec index keyword sur album dans Qdrant](assets/voisinage-vectoriel-filtrage-hnsw.svg)
 
 *Sans index de payload, un filtre appliqué après la recherche tronque un petit album à quelques images. Avec un index `keyword` sur `album`, Qdrant vérifie le filtre pendant le parcours HNSW et rassemble 24 résultats complets.*
 
@@ -122,7 +122,7 @@ Pour éviter qu'un second appel parallèle ne lise un fichier en cours d'écritu
 
 Si deux onglets demandent au même instant une vignette absente du cache, deux défauts classiques peuvent survenir : lancer deux compressions `sharp` identiques en parallèle, ou renvoyer au second client un fichier `.webp` à moitié écrit sur le disque.
 
-Mini-Pinterest neutralise les deux cas :
+La démo neutralise les deux cas :
 
 1. **Déduplication en mémoire (`inFlight`)** : la première requête enregistre sa promesse dans une `Map` indexée par le chemin du fichier. Toute requête concurrente qui arrive avant la fin attend la même promesse au lieu de relancer `sharp`.
 2. **Remplacement atomique (`.tmp` puis `rename()`)** : `sharp` écrit d'abord dans `<nom>.webp.tmp`. Tant que l'écriture n'est pas terminée, le chemin final `.webp` n'existe pas. L'appel système `rename()` bascule ensuite l'entrée de répertoire en une seule opération, ce qui empêche tout lecteur d'observer un fichier incomplet.
@@ -199,17 +199,17 @@ Comparer les routes principales d'un coup d'œil :
 
 ## Limites assumées et compromis techniques
 
-Mini-Pinterest reste volontairement compact pour qu'un développeur puisse lire l'ensemble de son code source en moins d'une demi-heure. Cette simplicité impose plusieurs compromis à prendre en compte avant de transposer l'architecture en production.
+La démo reste volontairement compact pour qu'un développeur puisse lire l'ensemble de son code source en moins d'une demi-heure. Cette simplicité impose plusieurs compromis à prendre en compte avant de transposer l'architecture en production.
 
 Sur une bibliothèque de quelques centaines de photos, un balayage exact (*k-NN*, qui compare la requête à chaque vecteur un par un en mémoire) répondrait déjà en moins d'une milliseconde. Déployer Qdrant dans Docker sur un petit volume ne se justifie donc pas par la performance brute : sur l'escalier de sobriété d'un projet réel, un stockage local léger suffirait à cette taille. Le moteur sert ici à manipuler un index HNSW, des facettes sur métadonnées et la projection 2D *Visualize* du tableau de bord, des mécanismes qui évitent de parcourir toute la base dès que la collection atteint plusieurs centaines de milliers d'images.
 
 La pagination et l'invalidation du cache restent elles aussi minimales. La route `GET /api/photos` récupère une seule page de 1 000 points avec `qdrant.scroll()` : au-delà de ce seuil, il faudrait paginer avec le curseur `next_page_offset`. Du côté des vignettes, `ensureThumb()` vérifie seulement la présence du fichier `.webp` dans `.cache/thumbs/` : si on remplace une image sur le disque sous le même nom, son ancienne vignette continue d'être renvoyée tant que le cache n'est pas vidé.
 
-Par ailleurs, Mini-Pinterest s'appuie uniquement sur la recherche vectorielle et ne propose aucune recherche hybride par mots-clés (BM25). Ce choix tient à la nature des données : des photographies brutes sans légendes ni codes texte ne contiennent aucun lexique à indexer. Dès qu'une galerie ajoute des titres, des légendes ou des références produit saisis à la main, combiner recherche lexicale et vecteurs redevient pertinent.
+Par ailleurs, la démo s'appuie uniquement sur la recherche vectorielle et ne propose aucune recherche hybride par mots-clés (BM25). Ce choix tient à la nature des données : des photographies brutes sans légendes ni codes texte ne contiennent aucun lexique à indexer. Dès qu'une galerie ajoute des titres, des légendes ou des références produit saisis à la main, combiner recherche lexicale et vecteurs redevient pertinent.
 
-Comparer les choix de Mini-Pinterest et les adaptations nécessaires en production :
+Comparer les choix de la démo et les adaptations nécessaires en production :
 
-| Aspect | Choix dans Mini-Pinterest | Ce qui suffit ici | Adaptation en production |
+| Aspect | Choix dans la démo | Ce qui suffit ici | Adaptation en production |
 | --- | --- | --- | --- |
 | Moteur vectoriel | Qdrant dans Docker | Quelques centaines de photos, terrain d'exercice HNSW | Justifié à partir de centaines de milliers ou millions d'images |
 | Liste des photos | `qdrant.scroll()` limité à 1 000 points | Galerie compacte en une page | Pagination par curseur `next_page_offset` |
