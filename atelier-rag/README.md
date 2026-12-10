@@ -2,7 +2,7 @@
 
 Dans cet atelier, tu construis un système **RAG** (*Retrieval-Augmented Generation*) en Node.js, **sans aucune dépendance externe**, sur la base documentaire de **La Rustine** (une coopérative de réparation et de location de vélos).
 
-Tu écris toi-même chaque maillon de la chaîne : découpage en chunks, calcul d'embeddings, similarité cosinus, assemblage du prompt, recherche hybride (BM25 + vectoriel, fusion RRF) et garde-fous contre les hallucinations.
+Tu écris toi-même les maillons de la chaîne : calcul d'embeddings, similarité cosinus, assemblage du prompt, fusion RRF de la recherche hybride (BM25 + vectoriel) et garde-fous contre les hallucinations. Le découpage en chunks et le classement BM25 sont fournis.
 
 ```mermaid
 flowchart LR
@@ -31,39 +31,57 @@ Dans ce dossier `atelier-rag/` :
 
 > Ne commite pas ton fichier `.env` (il est déjà listé dans `.gitignore`).
 
-## Palier 1 : découper le corpus et calculer les vecteurs (`src/ingest.js`)
+## Palier 1 : calculer les vecteurs du corpus (`src/ingest.js`)
 
-Ouvre `corpus/` pour observer les cinq documents Markdown de La Rustine (horaires et tarifs, mécanique, vélos électriques et codes de panne, location et règlement, auto-réparation).
+Ouvre `corpus/` : il contient les cinq documents Markdown de La Rustine (horaires et tarifs, mécanique, vélos électriques et codes de panne, location et règlement, auto-réparation).
 
-Complète les deux blocs `TODO` dans `src/ingest.js` :
+Le découpage est déjà écrit. Lis `decouperEnChunks()` dans `src/ingest.js` : elle crée un chunk par section `## ` et garde le titre de la section dans le texte du chunk.
 
-1. `decouperEnChunks(nomFichier, contenu)` : découpe chaque fichier sur ses titres `## `, extrais la `categorie`, garde le titre dans le texte du chunk et renvoie un tableau d'objets `{ id, source, categorie, titre, texte }`.
-2. `main()` : appelle `embedTexts(...)` (fourni dans `lib/openrouter.js`) pour calculer tous les vecteurs d'un seul coup, puis enregistre le résultat dans `data/index.json`.
-
-Teste :
+Complète le bloc `TODO` de `main()` : appelle `embedTexts(...)` (fourni dans `lib/openrouter.js`) pour calculer tous les vecteurs en une seule requête, puis enregistre le résultat dans `data/index.json`.
 
 ```sh
 npm run ingest
 ```
 
-**Vérification :** ouvre `data/index.json`. Combien de chunks obtiens-tu ? Quelle est la longueur d'un vecteur ? Observe que le texte source et les métadonnées sont stockés à côté du vecteur (qui reste une donnée dérivée).
+**Résultat attendu :** le terminal affiche `5 fichiers lus -> 17 chunks`. Ouvre `data/index.json` et vérifie trois points :
+
+- `dimensions` vaut `1536` : chaque chunk est représenté par 1 536 nombres.
+- Chaque chunk contient son `texte`, sa `source` et sa `categorie` à côté de son `vecteur`. Le texte est la donnée source, le vecteur est une donnée dérivée que tu peux recalculer.
+- Le premier chunk a pour `id` `01-horaires-et-tarifs.md#1`.
 
 ## Palier 2 : recherche vectorielle par similarité cosinus (`src/search.js`)
 
-Complète `similariteCosinus(a, b)` et `rechercheVectorielle(question, topK, categorie)` dans `src/search.js`.
+Complète `similariteCosinus(a, b)` puis `rechercheVectorielle(question, topK, categorie)` dans `src/search.js`.
 
-Teste ensuite ces trois requêtes dans le terminal et observe les scores :
+Le calcul tient en trois étapes, ici sur deux petits vecteurs `a = [0.9, 0.1, 0.0]` et `b = [0.8, 0.2, 0.1]` :
+
+1. **Produit scalaire** : multiplie les nombres position par position, puis additionne. `0.9 × 0.8 + 0.1 × 0.2 + 0.0 × 0.1 = 0.74`.
+2. **Longueur de chaque vecteur** : racine carrée de la somme des carrés. `√(0.81 + 0.01 + 0) ≈ 0.91` pour `a`, `√(0.64 + 0.04 + 0.01) ≈ 0.83` pour `b`.
+3. **Division** : `0.74 / (0.91 × 0.83) ≈ 0.98`.
+
+Vérifie ta fonction avant d'aller plus loin :
 
 ```sh
+node -e 'import("./src/search.js").then((m) => console.log(m.similariteCosinus([0.9, 0.1, 0], [0.8, 0.2, 0.1])))'
+```
+
+**Résultat attendu :** `0.9837851170821987`.
+
+Lance ensuite ces trois recherches. Avant chacune, note quelle fiche tu t'attends à voir en première position.
+
+```sh
+node src/search.js "Je n'arrive plus à freiner correctement"
 node src/search.js "Mon vélo ne s'arrête plus quand je serre la poignée"
-node src/search.js "Que faire si on me pique mon vélo loué ?"
 node src/search.js "Code E-407"
 ```
 
-**Points à observer :**
+| Question | Ce que tu dois observer |
+| --- | --- |
+| "Je n'arrive plus à freiner correctement" | "Régler la tension d'un câble de frein" arrive en tête (score proche de 0,49). La fiche contient le mot *frein*, mais ni *freiner* ni *correctement* : une recherche par mots exacts ne la trouve pas. |
+| "Mon vélo ne s'arrête plus quand je serre la poignée" | La bonne fiche (câble de frein) arrive **deuxième**, derrière "Code E-408 : capteur de pédalage débranché". La question ne contient aucun mot de la fiche : celle-ci parle de *levier* et de *patins*. |
+| "Code E-407" | La bonne fiche arrive en tête, mais regarde l'écart : environ 0,49 pour `E-407`, 0,46 pour `E-408` et 0,45 pour `E-215`. Pour le modèle, les trois codes se ressemblent presque autant. |
 
-- Sur les deux premières questions, presque aucun mot-clé exact n'apparaît dans les fiches, pourtant la recherche vectorielle remonte immédiatement la bonne section.
-- Que se passe-t-il sur `"Code E-407"` ou `"FORFAIT-COMMUTE-30"` ? Compare les écarts de scores entre le premier et le deuxième résultat.
+Deux conclusions à noter. Le premier résultat n'est pas toujours le bon, donc on transmet plusieurs extraits au modèle de langage (4 dans cet atelier). Un score cosinus ne se lit pas seul : 0,49 désigne une bonne réponse sur la première question et un quasi ex æquo sur la troisième.
 
 ## Palier 3 : assembler le chatbot RAG (`src/chat.js`)
 
@@ -73,34 +91,49 @@ Complète `construirePrompt(question, extraits)` dans `src/chat.js`, puis lance 
 npm run chat
 ```
 
-Soumets ton chatbot à ces **quatre crash tests** :
+Pose-lui ces **quatre questions de test**. Avant chaque réponse, le programme affiche les extraits récupérés : lis-les à chaque fois.
 
-1. **Question sémantique :** `"Ma chaîne fait un bruit métallique horrible quand je pédale, je fais quoi ?"`
-2. **Question chiffrée combinée :** `"Je suis étudiant et je veux juste venir réparer mon vélo moi-même toute l'année, ça me coûte combien et quels jours je peux passer ?"`
-3. **Question hors corpus (anti-hallucination) :** `"Est-ce que La Rustine répare les trottinettes électriques ?"`
-4. **Piège d'horaire :** `"Je peux passer dimanche matin à 10 h pour déposer mon vélo ?"`
+| Question | Réponse correcte | Ce que tu dois observer à ce palier |
+| --- | --- | --- |
+| "Ma chaîne fait un bruit métallique horrible quand je pédale, je fais quoi ?" | Nettoyer puis lubrifier la chaîne, source `02-freins-et-transmission.md` | La fiche attendue est dans les extraits : la réponse est juste. |
+| "Je suis étudiant et je veux juste venir réparer mon vélo moi-même toute l'année, ça me coûte combien et quels jours je peux passer ?" | 10 euros par an (tarif `ADHESION-SOLIDAIRE`), mercredi et vendredi de 14 h à 18 h 30, samedi de 10 h à 13 h | La fiche "Adhésion annuelle" n'est pas dans les 4 extraits. Le chatbot donne les jours, pas le prix. |
+| "Est-ce que La Rustine répare les trottinettes électriques ?" | La documentation ne le dit pas | Si le chatbot invente une réponse, durcis ta consigne `system` jusqu'à ce qu'il refuse. |
+| "Je peux passer dimanche matin à 10 h pour déposer mon vélo ?" | Non, la coopérative est fermée le dimanche | La fiche "Horaires d'ouverture" n'est pas dans les 4 extraits. Le chatbot ne peut pas répondre. |
 
-Si le chatbot invente une réponse sur les trottinettes ou oublie de citer la source, durcis ta consigne `system` dans `construirePrompt()` jusqu'à ce qu'il refuse proprement d'inventer.
+Les questions 2 et 4 échouent même avec un prompt parfait, parce que la bonne fiche n'arrive jamais jusqu'au modèle de langage. Quand une réponse est fausse, regarde d'abord les extraits récupérés, ensuite le prompt. Le Palier 4 corrige ces deux cas.
 
 ## Palier 4 : recherche hybride avec fusion RRF (`src/hybrid.js`)
 
-Dans `src/hybrid.js`, la fonction `recherchePleinTexte()` est déjà fournie : elle classe les chunks par score BM25, qui pèse la rareté de chaque mot de la question et la longueur du chunk. Complète `fusionRRF(listePleinTexte, listeVectorielle, k, topK)` en appliquant :
+Dans `src/hybrid.js`, la fonction `recherchePleinTexte()` est fournie. Elle classe les chunks par score BM25, qui pèse la rareté de chaque mot de la question et la longueur du chunk, après avoir retiré les mots vides ("mon", "quand", "je").
+
+Complète `fusionRRF(listePleinTexte, listeVectorielle, k, topK)` :
 
 `score(doc) += 1 / (k + rang)` (avec `k = 60` et `rang` commençant à `1`).
 
-Compare ensuite les trois moteurs (BM25 seul, vectoriel seul, hybride RRF) sur des requêtes variées :
+Compare les trois moteurs sur ces questions :
 
 ```sh
+node src/hybrid.js "Je peux passer dimanche matin à 10 h pour déposer mon vélo ?"
+node src/hybrid.js "Je n'arrive plus à freiner correctement"
 node src/hybrid.js "Code E-407"
-node src/hybrid.js "clause REG-VOL-12"
-node src/hybrid.js "Mon vélo ne s'arrête plus quand j'appuie sur la poignée"
 ```
 
-Branche ensuite `fusionRRF` dans `src/chat.js` à la place de la recherche vectorielle seule.
+| Question | BM25 | Vectoriel | Hybride |
+| --- | --- | --- | --- |
+| "Je peux passer dimanche matin…" | "Horaires d'ouverture" en tête : la fiche contient *dimanche* | "Horaires d'ouverture" absente du top 3 (5e) | "Horaires d'ouverture" en 2e position |
+| "Je n'arrive plus à freiner correctement" | Aucun résultat | "Câble de frein" en tête | "Câble de frein" en tête |
+| "Code E-407" | Bonne fiche avec un score plus de deux fois supérieur au suivant (5,66 contre 2,39) | Bonne fiche, écart faible | Bonne fiche en tête |
 
-## Défis bonus (pour ceux qui finissent en avance)
+Chaque moteur échoue sur une question que l'autre réussit, et la fusion garde la bonne fiche dans les deux cas.
 
-1. **Pré-filtrage par métadonnées** : ajoute une option dans `chat.js` (ex. `/cat electrique`) pour filtrer les chunks par catégorie *avant* de lancer la recherche vectorielle.
-2. **Seuil de confiance** : si le meilleur score cosinus descend sous un seuil (par exemple `0,30`), réponds directement sans appeler le LLM pour économiser des crédits et éviter les hallucinations.
-3. **Reranker en seconde passe** : récupère les 8 meilleurs candidats via la recherche hybride, puis demande au LLM en un court appel JSON de ne sélectionner que les 3 passages vraiment utiles avant de rédiger la réponse finale.
-4. **Tester l'effet du chunking** : ajoute un long document de ton choix dans `corpus/`, relance `npm run ingest` et compare les réponses si tu découpes trop gros (tout le fichier en un seul chunk) ou trop petit (une seule phrase par chunk).
+Branche ensuite la recherche hybride dans `src/chat.js` : remplace `rechercheVectorielle(question, 4)` par une fusion des 5 meilleurs résultats de chaque moteur, dont tu gardes les 4 premiers. Relance `npm run chat` et repose les questions 2 et 4 du Palier 3.
+
+**Résultat attendu :** le chatbot annonce 10 euros par an pour l'étudiant, et répond que La Rustine est fermée le dimanche.
+
+## Défis bonus
+
+1. **Mesurer un seuil de confiance.** Affiche le meilleur score cosinus pour trois questions du corpus et pour ces trois questions hors corpus : "Quelle est la capitale de l'Australie ?", "Vous vendez des casques de moto ?" et "Est-ce que La Rustine répare les trottinettes électriques ?". Tu dois trouver environ 0,09, 0,41 et 0,52 pour les trois dernières, alors que la bonne fiche de "Code E-407" obtient 0,49. Un seuil à 0,25 écarte la question sur l'Australie sans appeler le modèle de langage, mais aucun seuil ne sépare les trottinettes des vraies questions. Pour une question proche du sujet, seule la consigne du prompt protège.
+2. **Pré-filtrage par métadonnées.** Ajoute une commande dans `chat.js` (par exemple `/cat electrique ta question`) qui filtre les chunks par catégorie *avant* la recherche vectorielle.
+3. **Reranker en seconde passe.** Récupère les 8 meilleurs candidats de la recherche hybride, puis demande au modèle de langage, dans un court appel qui répond en JSON, de ne garder que les 3 passages utiles avant de rédiger la réponse finale.
+4. **Tester l'effet du chunking.** Dans `decouperEnChunks()`, renvoie un seul chunk par fichier, relance `npm run ingest` et repose la question sur le code `E-407`. Compare le score et la longueur de l'extrait transmis au modèle de langage.
+5. **Changer de corpus.** Remplace les fichiers de `corpus/` par un sujet à toi (règlement, FAQ, recettes), en gardant une ligne `Catégorie : ...` et des sections `## `. Écris trois questions de test avec la fiche attendue avant de lancer la recherche.

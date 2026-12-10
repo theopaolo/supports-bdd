@@ -7,25 +7,33 @@ const DATA_DIR = resolve(process.cwd(), "data");
 const INDEX_PATH = resolve(DATA_DIR, "index.json");
 
 /**
- * Découpe un fichier Markdown du corpus en chunks logiques (un chunk par section "##").
- * Chaque chunk doit conserver son texte brut et ses métadonnées :
+ * Découpe un fichier Markdown du corpus en chunks logiques : un chunk par section "## ".
+ * Cette fonction est fournie. Lis-la, puis regarde le résultat dans data/index.json.
+ *
+ * Chaque chunk garde son texte brut et ses métadonnées :
  *   { id, source, categorie, titre, texte }
  */
 function decouperEnChunks(nomFichier, contenu) {
   const matchCategorie = contenu.match(/^Catégorie\s*:\s*(.+)$/m);
   const categorie = matchCategorie ? matchCategorie[1].trim() : "general";
 
-  // TODO (Palier 1) :
-  // 1. Sépare le contenu sur les titres de niveau 2 ("\n## ").
-  // 2. Ignore l'en-tête avant le premier "## ".
-  // 3. Pour chaque section, extrais la première ligne comme "titre"
-  //    et le reste comme "texte" (en retirant les espaces inutiles).
-  // 4. Retourne un tableau d'objets :
-  //    { id: `${nomFichier}#${index}`, source: nomFichier, categorie, titre, texte: `${titre}\n\n${corps}` }
-  //
-  // Indice : garde le titre dans "texte" pour que le modèle d'embedding connaisse le sujet du passage !
+  // Tout ce qui précède le premier "## " est l'en-tête du fichier : on l'ignore.
+  const sections = contenu.split(/\r?\n## /).slice(1);
 
-  throw new Error("À compléter : implémente decouperEnChunks() dans src/ingest.js");
+  return sections.map((section, index) => {
+    const [premiereLigne, ...autresLignes] = section.split(/\r?\n/);
+    const titre = premiereLigne.trim();
+    const corps = autresLignes.join("\n").trim();
+    return {
+      id: `${nomFichier}#${index + 1}`,
+      source: nomFichier,
+      categorie,
+      titre,
+      // Le titre reste dans le texte : sans lui, le modèle d'embedding ne sait pas
+      // de quoi parle un passage comme "Elle coûte 25 euros par personne".
+      texte: `${titre}\n\n${corps}`,
+    };
+  });
 }
 
 async function main() {

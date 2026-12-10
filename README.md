@@ -10,7 +10,8 @@ Les corrigés notés et la grille de notation sont gardés à part, pour que les
 | --- | --- |
 | [parcours.md](parcours.md) | Choisir les chapitres et les durées selon le format : quelques heures, une journée, une semaine, un public de master. |
 | [cas/](cas/) | Catalogue de huit cas d'étude, plus les règles d'un cas libre. Chaque personne travaille sur un cas tout au long de la session. |
-| [fiches/](fiches/) | Fiches à remplir : fiche de besoin, grille des familles, grille de décision, modèle d'ADR, plan d'oral, fiche d'écoute. |
+| [fiches/](fiches/) | Fiches de travail et de référence : fiche de besoin, grille des familles, grille de décision, modèle d'ADR, plan d'oral, fiche d'écoute, labo SQLite et fiche d'architecture Mini-Pinterest. |
+| [atelier-rag/](atelier-rag/) | Atelier pratique en Node.js pur pour construire un chatbot RAG complet (découpage, embeddings, similarité cosinus, recherche hybride BM25 + RRF). |
 | [entrainement/](entrainement/) | Questionnaires d'entraînement par chapitre, avec leurs réponses expliquées. |
 
 ## Principe pédagogique

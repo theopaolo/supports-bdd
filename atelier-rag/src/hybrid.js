@@ -2,16 +2,24 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chargerIndex, rechercheVectorielle } from "./search.js";
 
+// Mots vides : trop fréquents pour aider à distinguer deux fiches ("mon", "quand", "je").
+const MOTS_VIDES = new Set(
+  "a ai au aux avec ce ces cet cette dans de des du elle en est et fais fait il ils je la le les ma me mes moi mon ne nous on ou par pas peut peux plus pour qu que quand qui quoi sa se ses si son sur ta te tes ton tu un une vous y".split(" ")
+);
+
 /**
  * Normalise une chaîne pour la recherche plein texte :
- * minuscules, sans accents, uniquement lettres et chiffres (dont codes comme "e-407").
+ * minuscules, sans accents, uniquement lettres et chiffres (dont codes comme "e-407"),
+ * sans les mots vides ni les lettres isolées ("s" de "s'arrête").
  */
 function normaliserMots(texte) {
-  return texte
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) || [];
+  const mots =
+    texte
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) || [];
+  return mots.filter((mot) => mot.length > 1 && !MOTS_VIDES.has(mot));
 }
 
 /**
@@ -74,8 +82,10 @@ export function fusionRRF(listePleinTexte, listeVectorielle, k = 60, topK = 5) {
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const question = process.argv.slice(2).join(" ") || "Code E-407 batterie";
-  const topPleinTexte = recherchePleinTexte(question, 10);
-  const topVectoriel = await rechercheVectorielle(question, 10);
+  // 5 candidats par moteur : avec 17 chunks, en prendre 10 ferait entrer
+  // plus de la moitié du corpus dans chaque liste.
+  const topPleinTexte = recherchePleinTexte(question, 5);
+  const topVectoriel = await rechercheVectorielle(question, 5);
   const topHybride = fusionRRF(topPleinTexte, topVectoriel, 60, 5);
 
   console.log(`Question : "${question}"\n`);

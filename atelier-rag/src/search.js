@@ -55,7 +55,7 @@ const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(imp
 if (isMain) {
   const question =
     process.argv.slice(2).join(" ") ||
-    "Mon vélo ne s'arrête plus quand j'appuie sur la poignée";
+    "Je n'arrive plus à freiner correctement";
 
   console.log(`Question : "${question}"\n`);
 

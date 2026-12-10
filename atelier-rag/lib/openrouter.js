@@ -1,14 +1,15 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const API_BASE = "https://openrouter.ai/api/v1";
 
 /**
- * Charge les variables du fichier .env local sans dépendance externe.
+ * Charge les variables du fichier .env de l'atelier sans dépendance externe.
  * Une variable déjà définie dans le terminal garde la priorité.
  */
 function loadEnv() {
-  const envPath = resolve(process.cwd(), ".env");
+  const envPath = fileURLToPath(new URL("../.env", import.meta.url));
   if (!existsSync(envPath)) return;
   for (const rawLine of readFileSync(envPath, "utf8").split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -39,7 +40,7 @@ export function getEmbeddingModel() {
 }
 
 export function getChatModel() {
-  return process.env.CHAT_MODEL || "google/gemini-2.5-flash";
+  return process.env.CHAT_MODEL || "mistralai/mistral-small-2603";
 }
 
 /**
