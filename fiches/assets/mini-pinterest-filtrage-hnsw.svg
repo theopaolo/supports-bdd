@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 368" width="760" height="368" role="img" aria-labelledby="flt-titre flt-desc">
+  <title id="flt-titre">Post-filtrage sans index contre filtrage intégré avec index keyword dans Qdrant</title>
+  <desc id="flt-desc">À gauche, sans index sur album, le moteur récupère d'abord les 24 voisins les plus proches dans toute la collection puis élimine ceux hors de l'album nature, laissant seulement 3 résultats. À droite, avec un index keyword sur album, Qdrant filtre pendant la traversée du graphe HNSW et renvoie 24 résultats complets dans l'album nature.</desc>
+  <style>
+    .paper { fill: #fbfaf7; stroke: #d8d2c7; stroke-width: 1.2; }
+    .sk-box { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+    .sk-tint-green { fill: rgba(47, 122, 79, 0.12); stroke: #2f7a4f; stroke-width: 1.4; }
+    .sk-tint-blue { fill: rgba(31, 79, 209, 0.10); stroke: #1f4fd1; stroke-width: 1.4; }
+    .sk-tint-red { fill: rgba(196, 48, 43, 0.09); stroke: #c4302b; stroke-width: 1.4; }
+    .sk-line { fill: none; stroke: #1f2328; stroke-width: 1.4; stroke-linecap: round; }
+    .sk-muted { fill: none; stroke: #8b949e; stroke-width: 1.1; }
+    .sk-dash { stroke-dasharray: 5 4; }
+    .sk-pen { fill: none; stroke: #1f4fd1; stroke-width: 1.8; stroke-linecap: round; }
+    .sk-red { fill: none; stroke: #c4302b; stroke-width: 1.6; stroke-linecap: round; }
+    .dot-nature { fill: #2f7a4f; }
+    .dot-other { fill: #c9cfd6; stroke: #8b949e; stroke-width: 1; }
+    .dot-query { fill: #1f4fd1; }
+    .tete-stylo { fill: none; stroke: #1f4fd1; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .tete-rouge { fill: none; stroke: #c4302b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .t-title { font: 700 13px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+    .t-sub { font: 600 11.5px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .t-stereo { font: 400 10.5px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #5c6470; }
+    .t-code { font: 500 10px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; fill: #1f2328; }
+    .t-hand { font: 400 13.5px "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive; fill: #1f4fd1; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+    .t-hand-b { font-weight: 700; }
+    .t-red { font: 400 13px "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive; fill: #c4302b; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <pattern id="flt-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#e9e4db" stroke-width="0.8"/>
+    </pattern>
+    <filter id="flt-crayon" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="368">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="31"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.2"/>
+    </filter>
+    <marker id="flt-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path class="tete-rouge" d="M1.5 1.5 L8 5 L1.5 8.5"/>
+    </marker>
+    <marker id="flt-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path class="tete-stylo" d="M1.5 1.5 L8 5 L1.5 8.5"/>
+    </marker>
+  </defs>
+
+  <!-- Fond papier quadrillé -->
+  <rect class="paper" x="1" y="1" width="758" height="366" rx="8"/>
+  <rect x="2" y="2" width="756" height="364" rx="7" fill="url(#flt-grid)"/>
+
+  <g filter="url(#flt-crayon)">
+    <!-- Séparateur central -->
+    <path class="sk-muted sk-dash" d="M380 24 L380 344"/>
+
+    <!-- GAUCHE : Post-filtrage -->
+    <rect class="sk-box" x="26" y="48" width="328" height="122" rx="5"/>
+    <path class="sk-red" d="M190 174 L190 212" marker-end="url(#flt-arrow-red)"/>
+    <rect class="sk-tint-red" x="26" y="218" width="328" height="72" rx="5"/>
+
+    <!-- DROITE : Filtrage intégré dans HNSW -->
+    <rect class="sk-box" x="406" y="48" width="328" height="122" rx="5"/>
+    <!-- Arêtes du graphe HNSW (grises vers points ignorés, bleues entre points nature) -->
+    <path class="sk-muted sk-dash" d="M454 114 L506 86 M506 86 L562 96 M506 86 L516 144 M620 88 L674 102"/>
+    <path class="sk-pen" d="M454 114 L496 136 L556 128 L614 140 L674 134"/>
+    <path class="sk-pen" d="M556 128 L602 98 L674 134"/>
+
+    <path class="sk-pen" d="M570 174 L570 212" marker-end="url(#flt-arrow-blue)"/>
+    <rect class="sk-tint-green" x="406" y="218" width="328" height="72" rx="5"/>
+  </g>
+
+  <!-- Titres des deux colonnes -->
+  <text class="t-title" x="190" y="32" text-anchor="middle">Sans index album : post-filtrage</text>
+  <text class="t-title" x="570" y="32" text-anchor="middle">Avec index keyword : filtrage intégré</text>
+
+  <!-- GAUCHE : 24 points (3 lignes de 8) dans le top 24 global, seuls 3 sont "nature" -->
+  <text class="t-sub" x="42" y="68">1. Top 24 global (tous albums confondus)</text>
+  <!-- Ligne 1 (y=92) -->
+  <circle class="dot-other" cx="56" cy="94" r="7"/><circle class="dot-other" cx="94" cy="94" r="7"/>
+  <circle class="dot-nature" cx="132" cy="94" r="7"/><circle class="dot-other" cx="170" cy="94" r="7"/>
+  <circle class="dot-other" cx="208" cy="94" r="7"/><circle class="dot-other" cx="246" cy="94" r="7"/>
+  <circle class="dot-other" cx="284" cy="94" r="7"/><circle class="dot-other" cx="322" cy="94" r="7"/>
+  <!-- Ligne 2 (y=120) -->
+  <circle class="dot-other" cx="56" cy="120" r="7"/><circle class="dot-other" cx="94" cy="120" r="7"/>
+  <circle class="dot-other" cx="132" cy="120" r="7"/><circle class="dot-other" cx="170" cy="120" r="7"/>
+  <circle class="dot-nature" cx="208" cy="120" r="7"/><circle class="dot-other" cx="246" cy="120" r="7"/>
+  <circle class="dot-other" cx="284" cy="120" r="7"/><circle class="dot-other" cx="322" cy="120" r="7"/>
+  <!-- Ligne 3 (y=146) -->
+  <circle class="dot-other" cx="56" cy="146" r="7"/><circle class="dot-other" cx="94" cy="146" r="7"/>
+  <circle class="dot-other" cx="132" cy="146" r="7"/><circle class="dot-other" cx="170" cy="146" r="7"/>
+  <circle class="dot-other" cx="208" cy="146" r="7"/><circle class="dot-other" cx="246" cy="146" r="7"/>
+  <circle class="dot-nature" cx="284" cy="146" r="7"/><circle class="dot-other" cx="322" cy="146" r="7"/>
+
+  <text class="t-code" x="204" y="198">2. filtre album="nature"</text>
+  <text class="t-sub" x="42" y="240">Résultat renvoyé : 3 / 24 photos</text>
+  <circle class="dot-nature" cx="56" cy="264" r="7"/>
+  <circle class="dot-nature" cx="82" cy="264" r="7"/>
+  <circle class="dot-nature" cx="108" cy="264" r="7"/>
+  <text class="t-stereo" x="132" y="268">21 voisins écartés après coup</text>
+
+  <!-- DROITE : Graphe HNSW filtré -->
+  <text class="t-sub" x="422" y="68">Traversée du graphe HNSW filtrée</text>
+  <!-- Nœud requête -->
+  <circle class="dot-query" cx="454" cy="114" r="6.5"/>
+  <!-- Nœuds autres albums (ignorés) -->
+  <circle class="dot-other" cx="506" cy="86" r="6"/>
+  <circle class="dot-other" cx="562" cy="96" r="6"/>
+  <circle class="dot-other" cx="516" cy="144" r="6"/>
+  <circle class="dot-other" cx="620" cy="88" r="6"/>
+  <circle class="dot-other" cx="674" cy="102" r="6"/>
+  <!-- Nœuds album nature retenus pendant la traversée -->
+  <circle class="dot-nature" cx="496" cy="136" r="6.5"/>
+  <circle class="dot-nature" cx="556" cy="128" r="6.5"/>
+  <circle class="dot-nature" cx="602" cy="98" r="6.5"/>
+  <circle class="dot-nature" cx="614" cy="140" r="6.5"/>
+  <circle class="dot-nature" cx="674" cy="134" r="6.5"/>
+
+  <text class="t-code" x="454" y="101" text-anchor="middle">Q</text>
+  <text class="t-stereo" x="720" y="88" text-anchor="end">autres albums</text>
+  <text class="t-stereo" x="720" y="156" text-anchor="end">album "nature"</text>
+
+  <text class="t-code" x="584" y="198">index keyword album</text>
+  <text class="t-sub" x="422" y="240">Résultat renvoyé : 24 / 24 photos</text>
+  <!-- 12 petits points verts + label -->
+  <circle class="dot-nature" cx="436" cy="264" r="6"/><circle class="dot-nature" cx="456" cy="264" r="6"/>
+  <circle class="dot-nature" cx="476" cy="264" r="6"/><circle class="dot-nature" cx="496" cy="264" r="6"/>
+  <circle class="dot-nature" cx="516" cy="264" r="6"/><circle class="dot-nature" cx="536" cy="264" r="6"/>
+  <circle class="dot-nature" cx="556" cy="264" r="6"/><circle class="dot-nature" cx="576" cy="264" r="6"/>
+  <text class="t-stereo" x="598" y="268">… classement complet</text>
+
+  <!-- Annotations bas -->
+  <text class="t-red" x="190" y="320" text-anchor="middle">Page presque vide sur un petit dossier :</text>
+  <text class="t-red" x="190" y="340" text-anchor="middle">les 24 places étaient prises ailleurs.</text>
+
+  <text class="t-hand" x="570" y="320" text-anchor="middle"><tspan class="t-hand-b">Filtré pendant le parcours :</tspan> Qdrant</text>
+  <text class="t-hand" x="570" y="340" text-anchor="middle">continue jusqu'à réunir 24 photos valides.</text>
+</svg>

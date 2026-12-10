@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 356" width="760" height="356" role="img" aria-labelledby="sd-titre sd-desc">
+  <title id="sd-titre">Frontière entre données sources durables et données dérivées reconstructibles dans Mini-Pinterest</title>
+  <desc id="sd-desc">À gauche, les photos originales dans photos/ et le dossier .corbeille/ forment les données sources durables sur disque. Au centre, SigLIP 2 et sharp calculent les données dérivées. À droite, dans un cadre pointillé reconstructible, Qdrant stocke les vecteurs de 768 dimensions et les métadonnées, tandis que .cache/thumbs/ stocke les vignettes WebP.</desc>
+  <style>
+    .paper { fill: #fbfaf7; stroke: #d8d2c7; stroke-width: 1.2; }
+    .sk-box { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+    .sk-tint-green { fill: rgba(47, 122, 79, 0.11); stroke: #2f7a4f; stroke-width: 1.4; }
+    .sk-tint-blue { fill: rgba(31, 79, 209, 0.10); stroke: #1f4fd1; stroke-width: 1.4; }
+    .sk-tint-purple { fill: rgba(130, 97, 182, 0.12); stroke: #6f4ea8; stroke-width: 1.4; }
+    .sk-tint-amber { fill: rgba(180, 115, 24, 0.12); stroke: #9a6012; stroke-width: 1.3; }
+    .sk-ghost { fill: none; stroke: #1f4fd1; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .sk-line { fill: none; stroke: #1f2328; stroke-width: 1.4; stroke-linecap: round; }
+    .sk-pen { fill: none; stroke: #1f4fd1; stroke-width: 1.7; stroke-linecap: round; }
+    .sk-red { fill: none; stroke: #c4302b; stroke-width: 1.6; stroke-linecap: round; }
+    .sk-muted { fill: none; stroke: #6e7681; stroke-width: 1.1; }
+    .tete-trait { fill: none; stroke: #1f2328; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .tete-stylo { fill: none; stroke: #1f4fd1; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .t-title { font: 700 13.5px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+    .t-sub { font: 600 12px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .t-stereo { font: 400 11px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #5c6470; }
+    .t-code { font: 500 10.5px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; fill: #1f2328; }
+    .t-hand { font: 400 13.5px "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive; fill: #1f4fd1; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+    .t-hand-b { font-weight: 700; }
+    .t-red { font: 400 13px "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive; fill: #c4302b; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <pattern id="sd-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#e9e4db" stroke-width="0.8"/>
+    </pattern>
+    <filter id="sd-crayon" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="356">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="11"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.3"/>
+    </filter>
+    <marker id="sd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path class="tete-trait" d="M1.5 1.5 L8 5 L1.5 8.5"/>
+    </marker>
+    <marker id="sd-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path class="tete-stylo" d="M1.5 1.5 L8 5 L1.5 8.5"/>
+    </marker>
+  </defs>
+
+  <!-- Fond papier quadrillé -->
+  <rect class="paper" x="1" y="1" width="758" height="354" rx="8"/>
+  <rect x="2" y="2" width="756" height="352" rx="7" fill="url(#sd-grid)"/>
+
+  <!-- Géométrie crayon -->
+  <g filter="url(#sd-crayon)">
+    <!-- Zone gauche : Données sources -->
+    <rect class="sk-tint-green" x="24" y="44" width="218" height="224" rx="6"/>
+    <rect class="sk-box" x="38" y="64" width="190" height="32" rx="3"/>
+    <rect class="sk-box" x="38" y="104" width="190" height="32" rx="3"/>
+    <rect class="sk-box" x="38" y="144" width="190" height="32" rx="3"/>
+    <!-- Petite icône photo dans chaque ligne -->
+    <rect class="sk-tint-amber" x="46" y="71" width="22" height="18" rx="2"/>
+    <path class="sk-line" d="M48 86 L54 78 L59 83 L63 79 L66 86"/>
+    <rect class="sk-tint-amber" x="46" y="111" width="22" height="18" rx="2"/>
+    <path class="sk-line" d="M48 126 L54 118 L59 123 L63 119 L66 126"/>
+    <rect class="sk-tint-amber" x="46" y="151" width="22" height="18" rx="2"/>
+    <path class="sk-line" d="M48 166 L54 158 L59 163 L63 159 L66 166"/>
+
+    <!-- Corbeille -->
+    <rect class="sk-tint-amber" x="38" y="198" width="190" height="54" rx="4"/>
+
+    <!-- Flèches vers la droite -->
+    <path class="sk-line" d="M248 112 L428 112" marker-end="url(#sd-arrow)"/>
+    <path class="sk-line" d="M248 176 L310 176 L310 212 L428 212" marker-end="url(#sd-arrow)"/>
+
+    <!-- Badges d'outils sur les flèches -->
+    <rect class="sk-box" x="268" y="88" width="136" height="44" rx="4"/>
+    <rect class="sk-box" x="314" y="190" width="104" height="42" rx="4"/>
+
+    <!-- Zone droite : Données dérivées (cadre pointillé) -->
+    <rect class="sk-ghost" x="436" y="44" width="300" height="224" rx="6"/>
+
+    <!-- Boîte Qdrant -->
+    <rect class="sk-tint-purple" x="454" y="64" width="264" height="96" rx="5"/>
+    <rect class="sk-box" x="468" y="106" width="236" height="42" rx="3"/>
+
+    <!-- Boîte Cache thumbs -->
+    <rect class="sk-tint-blue" x="454" y="180" width="264" height="72" rx="5"/>
+
+    <!-- Flèche bleue d'annotation vers le cadre pointillé -->
+    <path class="sk-pen" d="M368 312 Q440 310 480 274" marker-end="url(#sd-arrow-blue)"/>
+  </g>
+
+  <!-- Titres des colonnes -->
+  <text class="t-title" x="133" y="30" text-anchor="middle">Données sources (durables)</text>
+  <text class="t-title" x="586" y="30" text-anchor="middle">Données dérivées (reconstructibles)</text>
+
+  <!-- Contenu gauche -->
+  <text class="t-code" x="76" y="84">photos/nature/lac.jpg</text>
+  <text class="t-code" x="76" y="124">photos/ville/pluie.jpg</text>
+  <text class="t-code" x="76" y="164">photos/voyage/port.jpg</text>
+
+  <text class="t-code" x="133" y="220" text-anchor="middle">.corbeille/</text>
+  <text class="t-stereo" x="133" y="238" text-anchor="middle">suppression réversible</text>
+
+  <!-- Badges milieu -->
+  <text class="t-sub" x="336" y="107" text-anchor="middle">SigLIP 2 (local)</text>
+  <text class="t-code" x="336" y="123" text-anchor="middle">src/embed.ts</text>
+
+  <text class="t-sub" x="366" y="208" text-anchor="middle">sharp</text>
+  <text class="t-code" x="366" y="224" text-anchor="middle">src/thumbs.ts</text>
+
+  <!-- Contenu droite -->
+  <text class="t-sub" x="586" y="85" text-anchor="middle">Qdrant (Docker :6333)</text>
+  <text class="t-stereo" x="586" y="100" text-anchor="middle">collection photos, volume qdrant_storage</text>
+  <text class="t-code" x="586" y="123" text-anchor="middle">vector[768] + payload JSON</text>
+  <text class="t-stereo" x="586" y="140" text-anchor="middle">index HNSW + index keyword album</text>
+
+  <text class="t-sub" x="586" y="204" text-anchor="middle">Cache de vignettes</text>
+  <text class="t-code" x="586" y="222" text-anchor="middle">.cache/thumbs/*.webp</text>
+  <text class="t-stereo" x="586" y="240" text-anchor="middle">hauteur 480 px, générées à la volée</text>
+
+  <!-- Annotations manuscrites en bas -->
+  <text class="t-hand" x="28" y="302"><tspan class="t-hand-b">Règle d'or :</tspan> on peut effacer Qdrant et .cache/</text>
+  <text class="t-hand" x="28" y="322">puis relancer npm run index sans rien perdre.</text>
+
+  <text class="t-red" x="586" y="304" text-anchor="middle">Vecteurs liés à SigLIP 2 :</text>
+  <text class="t-red" x="586" y="324" text-anchor="middle">ne jamais mélanger deux modèles.</text>
+</svg>

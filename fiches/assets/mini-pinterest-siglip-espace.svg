@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 364" width="760" height="364" role="img" aria-labelledby="sig-titre sig-desc">
+  <title id="sig-titre">Espace multimodal partagé de SigLIP 2 avec vecteurs normalisés</title>
+  <desc id="sig-desc">À gauche, une photo passe par SiglipVisionModel en quantification q8 puis par normalize(), et une phrase en minuscules limitée à 64 tokens passe par SiglipTextModel puis par normalize(). À droite, leurs vecteurs de longueur 1 pointent presque dans la même direction sur le cercle unité (score autour de 0,24), loin d'une photo sans rapport (score autour de 0,03).</desc>
+  <style>
+    .paper { fill: #fbfaf7; stroke: #d8d2c7; stroke-width: 1.2; }
+    .sk-box { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+    .sk-tint-blue { fill: rgba(31, 79, 209, 0.10); stroke: #1f4fd1; stroke-width: 1.4; }
+    .sk-tint-green { fill: rgba(47, 122, 79, 0.11); stroke: #2f7a4f; stroke-width: 1.4; }
+    .sk-tint-amber { fill: rgba(180, 115, 24, 0.13); stroke: #9a6012; stroke-width: 1.4; }
+    .sk-line { fill: none; stroke: #1f2328; stroke-width: 1.4; stroke-linecap: round; }
+    .sk-muted { fill: none; stroke: #7d8590; stroke-width: 1.1; }
+    .sk-dash { stroke-dasharray: 5 4; }
+    .sk-pen { fill: none; stroke: #1f4fd1; stroke-width: 1.8; stroke-linecap: round; }
+    .sk-green { fill: none; stroke: #2f7a4f; stroke-width: 1.8; stroke-linecap: round; }
+    .sk-amber { fill: none; stroke: #9a6012; stroke-width: 1.8; stroke-linecap: round; }
+    .sk-dot-amber { fill: #9a6012; }
+    .sk-dot-green { fill: #2f7a4f; }
+    .sk-dot-muted { fill: #6e7681; }
+    .tete-trait { fill: none; stroke: #1f2328; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .tete-stylo { fill: none; stroke: #1f4fd1; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .tete-amber { fill: none; stroke: #9a6012; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .tete-green { fill: none; stroke: #2f7a4f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .tete-muted { fill: none; stroke: #6e7681; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+    .t-title { font: 700 13.5px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+    .t-sub { font: 600 11.5px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .t-stereo { font: 400 10.5px system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #5c6470; }
+    .t-code { font: 500 10px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; fill: #1f2328; }
+    .t-hand { font: 400 13.5px "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive; fill: #1f4fd1; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+    .t-hand-b { font-weight: 700; }
+    .t-red { font: 400 13px "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive; fill: #c4302b; paint-order: stroke; stroke: #fbfaf7; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <pattern id="sig-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#e9e4db" stroke-width="0.8"/>
+    </pattern>
+    <filter id="sig-crayon" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="364">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="19"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.3"/>
+    </filter>
+    <marker id="sig-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path class="tete-trait" d="M1.5 1.5 L8 5 L1.5 8.5"/>
+    </marker>
+    <marker id="sig-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path class="tete-amber" d="M1.5 1.5 L8 5 L1.5 8.5"/>
+    </marker>
+    <marker id="sig-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path class="tete-green" d="M1.5 1.5 L8 5 L1.5 8.5"/>
+    </marker>
+    <marker id="sig-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path class="tete-muted" d="M1.5 1.5 L8 5 L1.5 8.5"/>
+    </marker>
+  </defs>
+
+  <!-- Fond papier quadrillé -->
+  <rect class="paper" x="1" y="1" width="758" height="362" rx="8"/>
+  <rect x="2" y="2" width="756" height="360" rx="7" fill="url(#sig-grid)"/>
+
+  <g filter="url(#sig-crayon)">
+    <!-- Branche Image (haut gauche) -->
+    <rect class="sk-tint-amber" x="22" y="64" width="96" height="62" rx="4"/>
+    <path class="sk-line" d="M34 114 L52 90 L66 105 L78 93 L94 114"/>
+    <circle class="sk-line" cx="84" cy="82" r="5"/>
+    <path class="sk-line" d="M122 95 L146 95" marker-end="url(#sig-arrow)"/>
+    <rect class="sk-tint-blue" x="150" y="64" width="132" height="62" rx="4"/>
+    <path class="sk-line" d="M286 95 L310 95" marker-end="url(#sig-arrow)"/>
+    <rect class="sk-box" x="314" y="72" width="84" height="46" rx="3"/>
+    <path class="sk-muted" d="M342 96 L342 118 M370 96 L370 118"/>
+
+    <!-- Branche Texte (bas gauche) -->
+    <rect class="sk-box" x="22" y="176" width="96" height="68" rx="4"/>
+    <path class="sk-line" d="M122 210 L146 210" marker-end="url(#sig-arrow)"/>
+    <rect class="sk-tint-green" x="150" y="176" width="132" height="68" rx="4"/>
+    <path class="sk-line" d="M286 210 L310 210" marker-end="url(#sig-arrow)"/>
+    <rect class="sk-box" x="314" y="186" width="84" height="46" rx="3"/>
+    <path class="sk-muted" d="M342 210 L342 232 M370 210 L370 232"/>
+
+    <!-- Séparateur central -->
+    <path class="sk-muted sk-dash" d="M420 26 L420 338"/>
+
+    <!-- Axes et arc de sphère unité (droite) -->
+    <path class="sk-muted" d="M466 254 L718 254" marker-end="url(#sig-arrow-muted)"/>
+    <path class="sk-muted" d="M466 254 L466 56" marker-end="url(#sig-arrow-muted)"/>
+    <!-- Arc de cercle de rayon 174 centré sur (466, 254) -->
+    <path class="sk-muted sk-dash" d="M466 80 A 174 174 0 0 1 640 254"/>
+
+    <!-- Vecteur photo plage (angle ~62 deg -> dx=82, dy=-153) -->
+    <path class="sk-amber" d="M466 254 L545 104" marker-end="url(#sig-arrow-amber)"/>
+    <!-- Vecteur texte coucher de soleil (angle ~52 deg -> dx=107, dy=-137) -->
+    <path class="sk-green" d="M466 254 L570 120" marker-end="url(#sig-arrow-green)"/>
+    <!-- Arc d'angle faible entre les deux -->
+    <path class="sk-pen" d="M500 189 A 74 74 0 0 1 513 197"/>
+
+    <!-- Vecteur photo bureau (angle ~12 deg -> dx=170, dy=-36) -->
+    <path class="sk-muted" d="M466 254 L632 219" marker-end="url(#sig-arrow-muted)"/>
+  </g>
+
+  <!-- Points sur l'arc unité -->
+  <circle class="sk-dot-amber" cx="548" cy="100" r="4.5"/>
+  <circle class="sk-dot-green" cx="573" cy="117" r="4.5"/>
+  <circle class="sk-dot-muted" cx="636" cy="218" r="4.5"/>
+
+  <!-- Titres de colonnes -->
+  <text class="t-title" x="210" y="30" text-anchor="middle">Deux encodeurs alignés (src/embed.ts)</text>
+  <text class="t-title" x="590" y="30" text-anchor="middle">Espace partagé (longueur = 1)</text>
+
+  <!-- Légendes branche image -->
+  <text class="t-code" x="70" y="142" text-anchor="middle">plage.jpg</text>
+  <text class="t-sub" x="216" y="87" text-anchor="middle">SiglipVisionModel</text>
+  <text class="t-code" x="216" y="103" text-anchor="middle">dtype: "q8"</text>
+  <text class="t-stereo" x="216" y="118" text-anchor="middle">poids sur 8 bits</text>
+  <text class="t-code" x="356" y="88" text-anchor="middle">768 dim</text>
+  <text class="t-code" x="328" y="110" text-anchor="middle">.04</text>
+  <text class="t-code" x="356" y="110" text-anchor="middle">-.1</text>
+  <text class="t-code" x="384" y="110" text-anchor="middle">...</text>
+  <text class="t-stereo" x="356" y="133" text-anchor="middle">.normalize()</text>
+
+  <!-- Légendes branche texte -->
+  <text class="t-code" x="70" y="198" text-anchor="middle">"coucher de</text>
+  <text class="t-code" x="70" y="213" text-anchor="middle">soleil sur</text>
+  <text class="t-code" x="70" y="228" text-anchor="middle">la mer"</text>
+  <text class="t-stereo" x="80" y="259" text-anchor="middle">minuscules, ≤ 64 tokens</text>
+  <text class="t-sub" x="216" y="199" text-anchor="middle">SiglipTextModel</text>
+  <text class="t-code" x="216" y="215" text-anchor="middle">dtype: "q8"</text>
+  <text class="t-stereo" x="216" y="231" text-anchor="middle">embedText()</text>
+  <text class="t-code" x="356" y="202" text-anchor="middle">768 dim</text>
+  <text class="t-code" x="328" y="224" text-anchor="middle">.05</text>
+  <text class="t-code" x="356" y="224" text-anchor="middle">-.1</text>
+  <text class="t-code" x="384" y="224" text-anchor="middle">...</text>
+  <text class="t-stereo" x="356" y="247" text-anchor="middle">.normalize()</text>
+
+  <!-- Légendes espace partagé -->
+  <text class="t-stereo" x="476" y="68">sphère unité (||v|| = 1)</text>
+  <text class="t-code" x="556" y="96">photo plage</text>
+  <text class="t-code" x="582" y="122">"coucher de soleil"</text>
+  <text class="t-hand" x="546" y="176"><tspan class="t-hand-b">angle faible</tspan></text>
+  <text class="t-hand" x="546" y="194">score ≈ 0,24</text>
+  <text class="t-code" x="644" y="216">photo bureau</text>
+  <text class="t-stereo" x="644" y="232">(score ≈ 0,03)</text>
+
+  <!-- Annotations bas -->
+  <text class="t-hand" x="22" y="304"><tspan class="t-hand-b">Vecteurs normalisés :</tspan> la similarité cosinus</text>
+  <text class="t-hand" x="22" y="324">se réduit à un produit scalaire rapide.</text>
+
+  <text class="t-red" x="440" y="304">En multimodal texte-image, un bon</text>
+  <text class="t-red" x="440" y="324">résultat vaut souvent 0,15 à 0,30 (pas 0,95).</text>
+</svg>
